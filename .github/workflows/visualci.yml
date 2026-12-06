@@ -38,10 +38,11 @@ jobs:
       - run: uv run pytest -q || echo "Some tests differ from tests/reference"
       - name: Collect the PDFs
         run: |
+          # Skip empty files: a failed build can leave a 0-byte PDF behind
           mkdir visualci-out
           for f in tests/output/*.pdf; do
             n=$(basename "$f" .pdf)
-            [ -f "$f" ] && [[ "$n" =~ $DEMO_SET ]] && cp "$f" visualci-out/
+            [ -s "$f" ] && [[ "$n" =~ $DEMO_SET ]] && cp "$f" visualci-out/
           done
           ls visualci-out | wc -l
       - uses: DocSpring/visualci/clients/github-action@v0.2.32
